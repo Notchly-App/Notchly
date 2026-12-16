@@ -168,6 +168,61 @@
   }
   .dock-sep { width: 1px; height: 22px; background: rgba(255, 255, 255, 0.25); margin: 0 2px; }
 
+
+  /* スマホ・タブレット対応（レスポンシブ最適化） */
+  @media (max-width: 640px) {
+    .nav-in { padding: 0 14px; }
+    .logo { font-size: 18px; gap: 6px; }
+    .links { gap: 12px; font-size: 11px; }
+    .links a:not(.btn-sm) { display: none; }
+    .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+    .hero { padding: 48px 16px 72px; }
+    .hero-app-icon, .hero-app-icon svg { width: 68px; height: 68px; }
+    .kicker { font-size: 16px; }
+    h1 { font-size: 34px; line-height: 1.12; margin-bottom: 16px; }
+    .lead { font-size: 15px; line-height: 1.55; margin-bottom: 24px; }
+    .actions { gap: 12px; }
+    .btn-main { padding: 12px 22px; font-size: 15px; width: 100%; max-width: 280px; }
+    .link-more { font-size: 15px; }
+
+    .stage { margin-top: 36px; }
+    .screen { border-width: 6px; border-radius: 16px 16px 0 0; aspect-ratio: 16 / 11.2; }
+    .chin { height: 18px; font-size: 8px; border-radius: 0 0 10px 10px; }
+    .deck { height: 10px; width: 106%; margin-left: -3%; }
+    .menubar { height: 22px; padding: 0 10px; font-size: 9px; }
+    .menubar span:first-child { max-width: 45%; overflow: hidden; white-space: nowrap; }
+
+    .island { width: 112px; height: 20px; border-radius: 0 0 11px 11px; }
+    .island.mode-timer { width: 132px; height: 24px; border-radius: 12px; top: 3px; }
+    .island.mode-timer:hover { width: 256px; height: 76px; border-radius: 20px; }
+    .island.mode-music { width: 144px; height: 24px; border-radius: 12px; top: 3px; }
+    .island.mode-music:hover { width: 256px; height: 76px; border-radius: 20px; }
+    .island.mode-charge, .island.mode-airpods { width: 188px; height: 30px; border-radius: 15px; top: 3px; }
+    .ic-compact { padding: 0 10px; font-size: 10px; }
+    .ic-expanded { padding: 10px 14px; }
+    .ic-expanded div[style*="font-size:26px"] { font-size: 20px !important; }
+    .pbtn { width: 30px; height: 30px; }
+
+    .win { width: 82%; height: 60%; margin-top: 28px; padding: 10px 12px; }
+    .dock { gap: 5px; padding: 5px 7px; border-radius: 12px; }
+    .dock-item { width: 24px; height: 24px; border-radius: 6px; }
+    .dock-item svg { width: 13px; height: 13px; }
+
+    .tabs { border-radius: 18px; padding: 4px; gap: 3px; margin-top: 20px; }
+    .tab { padding: 7px 11px; font-size: 11px; }
+
+    .sec-dark, .sec-light { padding: 72px 16px; }
+    h2 { font-size: 28px; line-height: 1.14; }
+    .sec-lead { font-size: 15px; margin-bottom: 36px; }
+    .card { padding: 26px 22px; border-radius: 22px; }
+    .card h3 { font-size: 21px; }
+    .card p { font-size: 14px; }
+
+    .specs-sec { padding: 72px 16px 60px; }
+    .spec-row { padding: 16px 0; font-size: 14px; }
+  }
+
 </style>
 </head>
 <body>
@@ -396,6 +451,7 @@ let currentScrollY = window.scrollY;
 let isAnimatingAnchor = false;
 
 window.addEventListener('wheel', (e) => {
+  if ('ontouchstart' in window && navigator.maxTouchPoints > 0 && e.deltaMode === 0 && Math.abs(e.deltaY) < 4) return;
   if (e.ctrlKey) return;
   e.preventDefault();
   isAnimatingAnchor = false;
