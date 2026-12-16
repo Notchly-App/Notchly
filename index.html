@@ -191,7 +191,7 @@
     .chin { height: 18px; font-size: 8px; border-radius: 0 0 10px 10px; }
     .deck { height: 10px; width: 106%; margin-left: -3%; }
     .menubar { height: 22px; padding: 0 10px; font-size: 9px; }
-    .menubar span:first-child { max-width: 45%; overflow: hidden; white-space: nowrap; }
+    .menubar span:first-child { max-width: 24%; overflow: hidden; white-space: nowrap; }
 
     .island { width: 112px; height: 20px; border-radius: 0 0 11px 11px; }
     .island.mode-timer { width: 132px; height: 24px; border-radius: 12px; top: 3px; }
@@ -209,8 +209,9 @@
     .dock-item { width: 24px; height: 24px; border-radius: 6px; }
     .dock-item svg { width: 13px; height: 13px; }
 
-    .tabs { border-radius: 18px; padding: 4px; gap: 3px; margin-top: 20px; }
-    .tab { padding: 7px 11px; font-size: 11px; }
+    .tabs { border-radius: 980px; padding: 3px; gap: 0; margin-top: 20px; flex-wrap: nowrap; max-width: 100%; }
+    .tab { padding: 6px 8px; font-size: 10px; white-space: nowrap; }
+    .tab-glider { top: 3px; height: calc(100% - 6px); }
 
     .sec-dark, .sec-light { padding: 72px 16px; }
     h2 { font-size: 28px; line-height: 1.14; }
@@ -408,7 +409,8 @@ function moveGlider(btn) {
     tabBar.insertBefore(glider, tabBar.firstChild);
   }
   glider.style.width = btn.offsetWidth + 'px';
-  glider.style.transform = 'translateX(' + (btn.offsetLeft - 4) + 'px)';
+  const pad = parseInt(getComputedStyle(btn.parentElement).paddingLeft) || 4;
+  glider.style.transform = 'translateX(' + (btn.offsetLeft - pad) + 'px)';
 }
 
 function setMode(mode, btn) {
