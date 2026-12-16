@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notchly — Macのノッチに、新しい生命を。</title>
+<style>
+  :root {
+    --bg-gray: #f5f5f7;
+    --text: #1d1d1f;
+    --muted: #6e6e73;
+    --blue: #0071e3;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: auto; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", sans-serif; font-feature-settings: "palt" 1; -webkit-font-smoothing: antialiased; }
+  body { background: #fff; color: var(--text); overflow-x: hidden; }
+  nav { position: sticky; top: 0; z-index: 99; height: 52px; background: rgba(255,255,255,0.82); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0,0,0,0.08); }
+  .nav-in { max-width: 980px; height: 100%; margin: 0 auto; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+  .links { display: flex; align-items: center; gap: 24px; font-size: 12px; }
+  .links a { color: rgba(0,0,0,0.8); text-decoration: none; }
+  .btn-sm { background: var(--blue); color: #fff !important; padding: 4px 13px; border-radius: 980px; }
+  .hero { padding: 80px 22px 100px; text-align: center; background: linear-gradient(180deg, #fff 0%, #f5f5f7 100%); }
+  .kicker { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  h1 { font-size: clamp(42px, 7vw, 76px); font-weight: 700; line-height: 1.05; letter-spacing: -0.035em; max-width: 860px; margin: 0 auto 22px; }
+  .lead { font-size: clamp(17px, 2.1vw, 22px); line-height: 1.48; color: var(--muted); max-width: 640px; margin: 0 auto 34px; }
+  .actions { display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .btn-main { background: var(--blue); color: #fff; text-decoration: none; padding: 13px 26px; border-radius: 980px; font-size: 17px; transition: transform 0.2s; }
+  .btn-main:hover { transform: scale(1.02); }
+  .link-more { color: var(--blue); text-decoration: none; font-size: 18px; }
+  .meta { margin-top: 14px; font-size: 12px; color: #86868b; }
+  .stage { max-width: 840px; margin: 54px auto 0; perspective: 1600px; position: relative; }
+  .ambient-glow {
+    position: absolute; top: 10%; left: 10%; width: 80%; height: 80%;
+    background: radial-gradient(circle, rgba(0,113,227,0.22) 0%, rgba(50,173,230,0.06) 50%, transparent 75%);
+    filter: blur(40px); z-index: 0; pointer-events: none; transition: transform 0.4s ease-out, opacity 0.4s;
+  }
+  .lid-group {
+    position: relative; z-index: 1; width: 100%;
+    transform: rotateX(10deg) scale(0.95);
+    transform-origin: bottom center;
+    will-change: transform;
+  }
+  .screen {
+    position: relative; width: 100%; aspect-ratio: 16 / 9.8;
+    background: radial-gradient(circle at 20% 20%, #2c3e50 0%, #16222a 55%, #0b0f14 100%);
+    border-radius: 24px 24px 0 0; border: 11px solid #141416; border-bottom: none;
+    box-shadow: 0 -10px 60px rgba(0,0,0,0.18), inset 0 0 0 1px rgba(255,255,255,0.12);
+    overflow: hidden;
+  }
+  .chin {
+    width: 100%; height: 26px; background: #141416; border-radius: 0 0 16px 16px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; letter-spacing: 0.08em; color: rgba(255,255,255,0.45);
+  }
+  .hinge { position: relative; z-index: 1; width: 88%; height: 4px; margin: 0 auto; background: #0a0a0c; }
+  .deck {
+    position: relative; z-index: 1; width: 108%; height: 15px; margin-left: -4%;
+    background: linear-gradient(180deg, #525256 0%, #242426 55%, #121214 100%);
+    border-radius: 3px 3px 16px 16px; box-shadow: 0 24px 48px rgba(0,0,0,0.28);
+  }
+  .deck::before {
+    content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 116px; height: 5px; background: #1c1c1e; border-radius: 0 0 6px 6px;
+  }
+  .menubar { height: 28px; padding: 0 16px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: rgba(255,255,255,0.88); background: rgba(0,0,0,0.28); transition: all 0.35s var(--ease-apple); }
+  .screen.fullscreen .menubar { opacity: 0; transform: translateY(-20px); }
+  .win { width: 68%; height: 64%; margin: 44px auto 0; background: rgba(28,28,30,0.72); border-radius: 14px; border: 1px solid rgba(255,255,255,0.12); padding: 14px 16px; transition: all 0.45s var(--ease-apple); }
+  .screen.fullscreen .win { width: 100%; height: 100%; margin: 0; border-radius: 0; }
+  .dots { display: flex; gap: 6px; margin-bottom: 18px; }
+  .dots span { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.18); }
+  .lines div { height: 10px; border-radius: 5px; background: rgba(255,255,255,0.07); margin-bottom: 12px; }
+  .island {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    background: #000; color: #fff; border-radius: 0 0 16px 16px;
+    width: 176px; height: 28px; box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+    transition: width 0.48s cubic-bezier(0.22, 1.32, 0.36, 1), height 0.48s cubic-bezier(0.22, 1.32, 0.36, 1), border-radius 0.48s cubic-bezier(0.22, 1.32, 0.36, 1), transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease; overflow: hidden; cursor: pointer; z-index: 20;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .island.mode-timer { width: 164px; height: 30px; border-radius: 15px; top: 4px; }
+  .island.mode-timer:hover { width: 336px; height: 94px; border-radius: 26px; }
+  .island.mode-music { width: 184px; height: 30px; border-radius: 15px; top: 4px; }
+  .island.mode-music:hover { width: 336px; height: 94px; border-radius: 26px; }
+  .island.mode-charge, .island.mode-airpods { width: 248px; height: 40px; border-radius: 20px; top: 4px; }
+  .screen.fullscreen .island { transform: translate(-50%, -44px) scale(0.8, 0.15); opacity: 0; }
+  .ic-compact { width: 100%; padding: 0 15px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+  .ic-expanded { display: none; width: 100%; padding: 14px 20px; align-items: center; justify-content: space-between; text-align: left; }
+  .island.mode-timer:hover .ic-compact, .island.mode-music:hover .ic-compact { display: none; }
+  .island.mode-timer:hover .ic-expanded, .island.mode-music:hover .ic-expanded { display: flex; }
+  .row { display: inline-flex; align-items: center; gap: 6px; }
+  .pbtn { width: 36px; height: 36px; border-radius: 50%; border: none; display: inline-flex; align-items: center; justify-content: center; }
+  .p-org { background: rgba(255,159,10,0.24); color: #ff9f0a; }
+  .p-cyn { background: rgba(50,173,230,0.24); color: #32ade6; }
+  .p-gry { background: rgba(255,255,255,0.14); color: #fff; }
+  .tabs { position: relative; display: inline-flex; background: #e8e8ed; padding: 4px; border-radius: 980px; margin-top: 28px; flex-wrap: wrap; justify-content: center; gap: 2px; }
+  .tab-glider {
+    position: absolute; top: 4px; left: 4px; height: calc(100% - 8px);
+    background: #ffffff; border-radius: 980px; box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    transition: transform 0.42s cubic-bezier(0.22, 1.18, 0.36, 1), width 0.42s cubic-bezier(0.22, 1.18, 0.36, 1);
+    z-index: 1; pointer-events: none;
+  }
+  .tab { position: relative; z-index: 2; border: none; background: transparent; color: var(--muted); padding: 8px 16px; border-radius: 980px; font-size: 13px; font-weight: 600; cursor: pointer; transition: color 0.25s var(--ease-apple); }
+  .tab.active { color: var(--text); }
+  .note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .sec-dark { background: #000; color: #f5f5f7; padding: 110px 22px; }
+  .sec-light { background: var(--bg-gray); color: var(--text); padding: 110px 22px; }
+  .in { max-width: 980px; margin: 0 auto; }
+  .eyebrow { font-size: 19px; font-weight: 600; color: #2997ff; margin-bottom: 10px; }
+  .sec-light .eyebrow { color: var(--blue); }
+  h2 { font-size: clamp(34px, 5vw, 54px); font-weight: 700; line-height: 1.07; letter-spacing: -0.03em; margin-bottom: 20px; }
+  .sec-lead { font-size: 20px; line-height: 1.45; color: #86868b; max-width: 680px; margin-bottom: 56px; }
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .bento { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  @media (max-width: 740px) { .bento { grid-template-columns: 1fr; } }
+  .card { background: #161617; border-radius: 28px; padding: 38px 32px; border: 1px solid rgba(255,255,255,0.08); }
+  .sec-light .card { background: #fff; border: none; box-shadow: 0 8px 30px rgba(0,0,0,0.04); }
+  .span2 { grid-column: span 2; }
+  @media (max-width: 740px) { .span2 { grid-column: span 1; } }
+  .card h3 { font-size: 26px; font-weight: 700; margin-bottom: 12px; line-height: 1.24; }
+  .card p { font-size: 16px; line-height: 1.6; color: #a1a1a6; }
+  .sec-light .card p { color: var(--muted); }
+  .grad { background: linear-gradient(90deg, #2997ff 0%, #5ac8fa 50%, #30d158 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+  section[id] { scroll-margin-top: 72px; }
+  .links a { white-space: nowrap; }
+  .nav-in { gap: 16px; }
+
+  .specs-sec { background: #fff; padding: 100px 22px 40px; border-top: 1px solid #e5e5ea; }
+  .specs-grid { max-width: 820px; margin: 40px auto 0; border-top: 1px solid #d2d2d7; text-align: left; }
+  .spec-row { display: grid; grid-template-columns: 200px 1fr; gap: 20px; padding: 22px 0; border-bottom: 1px solid #e5e5ea; font-size: 15px; line-height: 1.6; }
+  @media (max-width: 640px) { .spec-row { grid-template-columns: 1fr; gap: 6px; } }
+  .spec-label { font-weight: 700; color: var(--text); }
+  .spec-val { color: var(--muted); }
+
+
+  .dock-wrap {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    z-index: 15; transition: transform 0.38s var(--ease), opacity 0.32s ease;
+  }
+  .screen.fullscreen .dock-wrap {
+    transform: translate(-50%, 54px); opacity: 0; pointer-events: none;
+  }
+  .dock {
+    display: flex; align-items: center; gap: 7px; padding: 6px 9px;
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  }
+  .dock-item {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.88);
+    transition: transform 0.24s cubic-bezier(0.22, 1.3, 0.36, 1), background 0.2s;
+    cursor: pointer;
+  }
+  .dock-item:hover {
+    transform: translateY(-5px) scale(1.16);
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+  }
+  .dock-sep { width: 1px; height: 22px; background: rgba(255, 255, 255, 0.25); margin: 0 2px; }
+
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a href="#" class="logo">Notchly</a>
+    <div class="links">
+      <a href="#exp">体験</a>
+      <a href="#feat">機能</a>
+      <a href="#specs">システム条件</a>
+      <a href="https://https://github.comNotchly-App/Notchly/releases/latest/download/Notchly_Installer.dmg" class="btn-sm">ダウンロード</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="kicker">Notchly for macOS</div>
+  <h1>Macのノッチに、<br>まったく新しい表情を。</h1>
+  <p class="lead">タイマーのカウントダウン、再生中の音楽、充電の瞬間、AirPodsの接続まで。あらゆるアクティビティが、画面上部のノッチから美しく広がります。</p>
+  <div class="actions">
+    <a href="https://https://github.comNotchly-App/Notchly/releases/latest/download/Notchly_Installer.dmg" class="btn-main">無料ダウンロード</a>
+    <a href="#exp" class="link-more">さらに詳しく &gt;</a>
+  </div>
+  <div class="meta">macOS Sonoma / Sequoia / Tahoe 対応・Apple Silicon &amp; Intel Mac</div>
+
+  <div class="stage">
+    <div class="screen" id="macScreen">
+      <div class="menubar">
+        <span><strong>Finder</strong> &nbsp; ファイル &nbsp; 編集 &nbsp; 表示</span>
+        <span>Wi-Fi &nbsp; 100% &nbsp; 21:44</span>
+      </div>
+      <div class="island mode-timer" id="island">
+        <div class="ic-compact" id="icCompact"></div>
+        <div class="ic-expanded" id="icExpanded"></div>
+      </div>
+      <div class="win">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div class="lines"><div style="width:42%"></div><div style="width:76%"></div><div style="width:64%"></div></div>
+      </div>
+      <div class="dock-wrap">
+        <div class="dock">
+          <div class="dock-item" title="Finder">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 9v.01M15 9v.01M8 15c1.5 1.5 6.5 1.5 8 0"/></svg>
+          </div>
+          <div class="dock-item" title="Safari">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          </div>
+          <div class="dock-item" title="Music">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <div class="dock-item" title="時計">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </div>
+          <div class="dock-item" title="システム設定">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </div>
+          <div class="dock-sep"></div>
+          <div class="dock-item" style="background:#141416;border-color:rgba(255,255,255,0.28);" title="Notchly">
+            <svg width="16" height="16" viewBox="0 0 120 120"><rect x="18" y="42" width="84" height="36" rx="18" fill="#fff"/><rect x="28" y="50" width="64" height="20" rx="10" fill="#141416"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="chin">MacBook Pro</div>
+    <div class="deck"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setMode('timer', this)">タイマー</button>
+    <button class="tab" onclick="setMode('music', this)">音楽再生</button>
+    <button class="tab" onclick="setMode('charge', this)">充電HUD</button>
+    <button class="tab" onclick="setMode('airpods', this)">AirPods接続</button>
+    <button class="tab" onclick="setMode('fullscreen', this)">全画面非表示</button>
+  </div>
+  <div class="note">上のノッチにカーソルを乗せると、本物と同じスプリングモーションで展開します。</div>
+</section>
+
+<section class="sec-dark" id="exp">
+  <div class="in">
+    <div class="eyebrow reveal">シームレスな統合</div>
+    <h2 class="reveal">ただの切り欠きが、<br><span class="grad">生きたインターフェイスに。</span></h2>
+    <p class="sec-lead reveal">作業の集中を妨げることなく、必要な情報だけを必要な瞬間にお届けします。</p>
+    <div class="bento">
+      <div class="card reveal">
+        <h3>時計アプリのタイマーを<br>その場でコントロール。</h3>
+        <p>Mac標準「時計」アプリのタイマーを自動認識。カーソルを合わせるだけで、一時停止・再開・キャンセルが瞬時に完了します。</p>
+      </div>
+      <div class="card reveal">
+        <h3>再生中の音楽が、<br>指先ひとつで操れる。</h3>
+        <p>Apple Music や Spotify の再生状況をリアルタイム表示。曲名やアーティストを確認しながら、再生・一時停止・スキップが可能です。</p>
+      </div>
+      <div class="card span2 reveal">
+        <h3>フルスクリーン時は、気配を消す。</h3>
+        <p>映画の鑑賞中やフルスクリーンアプリへの切り替えを自動検知。アイランドが画面上端へ吸い込まれるようにスッと隠れます。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec-light" id="feat">
+  <div class="in">
+    <div class="eyebrow reveal">ハードウェア連携</div>
+    <h2 class="reveal">接続の瞬間まで、<br>美しくデザイン。</h2>
+    <p class="sec-lead reveal">Macのハードウェア状態や周辺機器の接続をリアルタイムで検知し、直感的なHUDで知らせます。</p>
+    <div class="bento">
+      <div class="card reveal">
+        <h3>充電とバッテリー通知</h3>
+        <p>電源ケーブルを接続した瞬間のグリーンリング表示や、バッテリー残量低下のスマートな警告で充電状態をひと目で把握できます。</p>
+      </div>
+      <div class="card reveal">
+        <h3>AirPods &amp; Bluetooth</h3>
+        <p>AirPods Pro やヘッドホン、ワイヤレス機器がMacに接続された瞬間、デバイス名と専用アイコンが滑らかにポップアップします。</p>
+      </div>
+      <div class="card span2 reveal">
+        <h3>100% SwiftUI &amp; AppKit ネイティブ設計</h3>
+        <p>重厚なWebフレームワークを一切使わず、macOSネイティブ技術のみで構築。待機時のCPU負荷を極限まで抑えた軽量設計です。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="specs-sec" id="specs">
+  <div class="in reveal">
+    <div class="eyebrow" style="color:var(--blue);text-align:center;">システム条件</div>
+    <h2 style="text-align:center;">動作環境とスペック要件。</h2>
+    <div class="specs-grid">
+      <div class="spec-row">
+        <div class="spec-label">対応OS</div>
+        <div class="spec-val">macOS Sonoma 14.0 以降（macOS Sequoia / macOS Tahoe 動作確認済み）</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-label">対応Macモデル</div>
+        <div class="spec-val">ノッチ搭載 MacBook Pro / MacBook Air ほか、すべての Mac（外部ディスプレイやノッチ非搭載モデルではフローティングアイランド表示に自動切り替え）</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-label">プロセッサ</div>
+        <div class="spec-val">Apple Silicon（M1 / M2 / M3 / M4 ファミリー）および Intel プロセッサ（Universal バイナリ）</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-label">必要なプライバシー権限</div>
+        <div class="spec-val">アクセシビリティ（時計アプリのタイマー検出・操作）、オートメーション（Apple Music / Spotify 連携）、Bluetooth（AirPods・周辺機器の接続通知）</div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-label">ストレージ・設計</div>
+        <div class="spec-val">空き容量 15MB 以上（SwiftUI &amp; AppKit による100%ネイティブ設計）</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+
+
+<script>
+const macScreen = document.getElementById('macScreen');
+const island = document.getElementById('island');
+const icCompact = document.getElementById('icCompact');
+const icExpanded = document.getElementById('icExpanded');
+
+const ico = {
+  timer: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>',
+  wave: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 10v4"/></svg>',
+  bolt: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+  pods: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>',
+  pause: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+  close: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+  prev: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>',
+  next: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zm-10 6l8.5-6v12z"/></svg>'
+};
+
+const lidGroup = document.getElementById('lidGroup');
+function moveGlider(btn) {
+  const tabBar = document.querySelector('.tabs');
+  if (!btn || !tabBar) return;
+  let glider = document.getElementById('tabGlider');
+  if (!glider) {
+    glider = document.createElement('div');
+    glider.id = 'tabGlider';
+    glider.className = 'tab-glider';
+    tabBar.insertBefore(glider, tabBar.firstChild);
+  }
+  glider.style.width = btn.offsetWidth + 'px';
+  glider.style.transform = 'translateX(' + (btn.offsetLeft - 4) + 'px)';
+}
+
+function setMode(mode, btn) {
+  const targetBtn = btn || document.querySelector('.tab.active');
+  if (targetBtn) {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    targetBtn.classList.add('active');
+    moveGlider(targetBtn);
+  }
+  macScreen.classList.remove('fullscreen');
+  island.className = 'island';
+
+  if (mode === 'timer') {
+    island.classList.add('mode-timer');
+    icCompact.innerHTML = '<span class="row" style="color:#ff9f0a;font-weight:700;">' + ico.timer + ' タイマー</span><span style="color:#ff9f0a;font-weight:700;">04:59</span>';
+    icExpanded.innerHTML = '<div><div style="font-size:11px;color:rgba(255,255,255,0.65);">タイマー</div><div style="font-size:26px;font-weight:700;color:#ff9f0a;">04:59</div></div><div style="display:flex;gap:8px;"><button class="pbtn p-org">' + ico.pause + '</button><button class="pbtn p-gry">' + ico.close + '</button></div>';
+  } else if (mode === 'music') {
+    island.classList.add('mode-music');
+    icCompact.innerHTML = '<span class="row" style="color:#32ade6;font-weight:700;">' + ico.wave + ' Night Drive</span>';
+    icExpanded.innerHTML = '<div><div style="font-size:13px;font-weight:700;">Night Drive</div><div style="font-size:11px;color:rgba(255,255,255,0.65);">Apple Music</div></div><div style="display:flex;gap:6px;"><button class="pbtn p-gry">' + ico.prev + '</button><button class="pbtn p-cyn">' + ico.pause + '</button><button class="pbtn p-gry">' + ico.next + '</button></div>';
+  } else if (mode === 'charge') {
+    island.classList.add('mode-charge');
+    icCompact.innerHTML = '<span class="row" style="color:#30d158;font-weight:700;">' + ico.bolt + ' 充電中</span><span style="color:#30d158;font-weight:700;">85%</span>';
+  } else if (mode === 'airpods') {
+    island.classList.add('mode-airpods');
+    icCompact.innerHTML = '<span class="row" style="color:#32ade6;font-weight:700;">' + ico.pods + ' AirPods Pro</span><span style="color:rgba(255,255,255,0.65);font-size:11px;">接続済み</span>';
+  } else if (mode === 'fullscreen') {
+    macScreen.classList.add('fullscreen');
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => setMode('timer', null));
+window.addEventListener('load', () => setMode('timer', null));
+window.addEventListener('resize', () => moveGlider(document.querySelector('.tab.active')));
+setTimeout(() => setMode('timer', null), 50);
+
+// 1. 重厚な慣性スムーススクロール（ホイール＆トラックパッド対応）
+let targetScrollY = window.scrollY;
+let currentScrollY = window.scrollY;
+let isAnimatingAnchor = false;
+
+window.addEventListener('wheel', (e) => {
+  if (e.ctrlKey) return;
+  e.preventDefault();
+  isAnimatingAnchor = false;
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  targetScrollY = Math.max(0, Math.min(maxScroll, targetScrollY + e.deltaY * 0.92));
+}, { passive: false });
+
+window.addEventListener('scroll', () => {
+  if (!isAnimatingAnchor && Math.abs(window.scrollY - currentScrollY) > 40) {
+    targetScrollY = window.scrollY;
+    currentScrollY = window.scrollY;
+  }
+}, { passive: true });
+
+// 2. 重めのイージング・アンカースクロール
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    const href = this.getAttribute('href');
+    if (!href || href === '#') return;
+    const target = document.querySelector(href);
+    if (!target) return;
+    e.preventDefault();
+    isAnimatingAnchor = true;
+    const startY = currentScrollY;
+    const destY = Math.min(
+      document.documentElement.scrollHeight - window.innerHeight,
+      target.getBoundingClientRect().top + window.scrollY - 64
+    );
+    const distance = destY - startY;
+    const duration = 1150;
+    let startTime = null;
+
+    function easeInOutQuart(t) {
+      return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+    }
+
+    function step(timestamp) {
+      if (!isAnimatingAnchor) return;
+      if (!startTime) startTime = timestamp;
+      const progress = Math.min((timestamp - startTime) / duration, 1);
+      const nextY = startY + distance * easeInOutQuart(progress);
+      targetScrollY = nextY;
+      currentScrollY = nextY;
+      window.scrollTo(0, nextY);
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        isAnimatingAnchor = false;
+      }
+    }
+    requestAnimationFrame(step);
+  });
+});
+
+// 3. 60fps/120fps 慣性レンダリング＆MacBook 3D追従ループ
+let currentProgress = 0;
+function animateScrollLoop() {
+  if (!isAnimatingAnchor) {
+    const diff = targetScrollY - currentScrollY;
+    if (Math.abs(diff) > 0.1) {
+      currentScrollY += diff * 0.075;
+      window.scrollTo(0, currentScrollY);
+    }
+  }
+
+  if (lidGroup) {
+    const rect = lidGroup.getBoundingClientRect();
+    const targetProgress = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / (window.innerHeight * 0.72)));
+    currentProgress += (targetProgress - currentProgress) * 0.07;
+    const rotateX = 10 * (1 - currentProgress);
+    const scale = 0.95 + 0.05 * currentProgress;
+    lidGroup.style.transform = 'rotateX(' + rotateX.toFixed(3) + 'deg) scale(' + scale.toFixed(4) + ')';
+    if (ambientGlow) {
+      ambientGlow.style.opacity = (0.4 + 0.6 * currentProgress).toFixed(3);
+      ambientGlow.style.transform = 'scale(' + (0.92 + 0.12 * currentProgress).toFixed(4) + ')';
+    }
+  }
+  requestAnimationFrame(animateScrollLoop);
+}
+requestAnimationFrame(animateScrollLoop);
+
+const obs = new IntersectionObserver(es => {
+  es.forEach((e, idx) => {
+    if (e.isIntersecting) {
+      e.target.style.transitionDelay = ((idx % 3) * 0.08) + 's';
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
