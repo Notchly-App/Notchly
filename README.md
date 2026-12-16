@@ -1,8 +1,3 @@
-cd ~/MyFirstApp
-mkdir -p assets
-[ -f ~/Desktop/Notchly_Icon.png ] && cp ~/Desktop/Notchly_Icon.png assets/Notchly_Icon.png
-
-cat << 'EOF' > README.md
 <p align="center">
   <img src="assets/Notchly_Icon.png" width="128" height="128" alt="Notchly Icon">
 </p>
