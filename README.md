@@ -11,10 +11,13 @@
 
 <p align="center">
   <a href="https://github.com">
-    <img src="https://shields.io" alt="Download">
+    <img src="https://img.shields.io/badge/Download-Notchly_Installer.dmg-0071e3
+" alt="Download">
   </a>
-  <img src="https://shields.io" alt="macOS">
-  <img src="https://shields.io" alt="Swift">
+  <img src="https://img.shields.io/badge/macOS-14.0%2B-black
+" alt="macOS">
+  <img src="https://img.shields.io/badge/Swift-SwiftUI_%26_AppKit-orange
+" alt="Swift">
 </p>
 
 
